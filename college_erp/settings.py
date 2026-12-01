@@ -4,9 +4,54 @@ from decouple import config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# --------------------------------------------------
+# HOST CONFIGURATION (LOCAL + VERCEL)
+# --------------------------------------------------
+
+def get_vercel_hosts():
+    hosts = []
+
+    # Vercel system environment variables
+    vercel_variables = [
+        "VERCEL_URL",
+        "VERCEL_BRANCH_URL",
+        "VERCEL_PROJECT_PRODUCTION_URL",
+    ]
+
+    for variable in vercel_variables:
+        value = os.getenv(variable)
+        if value:
+            hosts.append(value.strip().split("/")[0])
+
+    return hosts
+
+
+# Hosts from .env
+allowed_hosts = config(
+    "ALLOWED_HOSTS",
+    default="localhost,127.0.0.1"
+).split(",")
+
+# Add Vercel deployment hostnames automatically
+ALLOWED_HOSTS = list(set(
+    [host.strip() for host in allowed_hosts if host.strip()]
+    + get_vercel_hosts()
+))
+
+
+# --------------------------------------------------
+# CSRF CONFIGURATION
+# --------------------------------------------------
+
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{host}"
+    for host in ALLOWED_HOSTS
+    if host != "localhost" and host != "127.0.0.1"
+]
+
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-fallback-key-change-me')
 DEBUG = config('DEBUG', default=True, cast=bool)
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,https://colleg-erp.vercel.app/').split(',')
+# ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,https://colleg-erp.vercel.app/').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
