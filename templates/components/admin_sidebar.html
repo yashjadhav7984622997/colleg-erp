@@ -1,0 +1,38 @@
+<div class="nav-section">Main</div>
+<a href="{% url 'dashboard:admin' %}" {% if request.path == '/dashboard/admin/' %}class="active"{% endif %}>
+    <i class="bi bi-speedometer2"></i> Dashboard
+</a>
+<a href="{% url 'accounts:admin_profile' %}" {% if '/accounts/profile/' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-person-circle"></i> My Profile
+</a>
+
+<div class="nav-section mt-3">Academic</div>
+<a href="{% url 'students:list' %}" {% if '/students/' in request.path and 'profile' not in request.path %}class="active"{% endif %}>
+    <i class="bi bi-people"></i> Students
+</a>
+<a href="{% url 'faculty:list' %}" {% if '/faculty/' in request.path and 'profile' not in request.path %}class="active"{% endif %}>
+    <i class="bi bi-person-badge"></i> Faculty
+</a>
+<a href="{% url 'academics:course_list' %}" {% if '/academics/courses/' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-book"></i> Courses
+</a>
+<a href="{% url 'academics:subject_list' %}" {% if '/academics/subjects/' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-journal-text"></i> Subjects
+</a>
+
+<div class="nav-section mt-3">Operations</div>
+<a href="{% url 'attendance:admin_list' %}" {% if '/attendance/' in request.path and 'mark' not in request.path %}class="active"{% endif %}>
+    <i class="bi bi-calendar-check"></i> Attendance
+</a>
+<a href="{% url 'attendance:mark' %}" {% if 'attendance/mark' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-pencil-square"></i> Mark Attendance
+</a>
+<a href="{% url 'assignments:admin_list' %}" {% if '/assignments/' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-file-earmark-text"></i> Assignments
+</a>
+<a href="{% url 'examinations:list' %}" {% if '/examinations/' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-clipboard-data"></i> Examinations
+</a>
+<a href="{% url 'fees:list' %}" {% if '/fees/' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-currency-rupee"></i> Fees
+</a>

@@ -1,0 +1,18 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Submissions{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Submissions: {{ assignment.title }}</h2><a href="{% url 'assignments:faculty_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+<div class="alert alert-info small">Subject: {{ assignment.subject }} | Due: {{ assignment.due_date }} | Max: {{ assignment.max_marks }}</div>
+<div class="card"><div class="card-body p-0">
+    {% if submissions %}<table class="table"><thead><tr><th>Student</th><th>Submitted At</th><th>Status</th><th>Marks</th><th>Actions</th></tr></thead>
+    <tbody>{% for s in submissions %}<tr>
+        <td>{{ s.student.full_name }}<br><small class="text-muted">{{ s.student.enrollment_number }}</small></td>
+        <td>{{ s.submitted_at|date:"d M Y H:i" }}</td>
+        <td><span class="badge {% if s.status == 'EVALUATED' %}bg-success{% elif s.status == 'SUBMITTED' %}bg-primary{% else %}bg-warning{% endif %}">{{ s.status }}</span></td>
+        <td>{{ s.marks|default:"—" }}</td>
+        <td><a href="{% url 'assignments:evaluate' s.pk %}" class="btn btn-sm btn-outline-success py-0">Evaluate</a>
+        {% if s.submission_file %}<a href="{{ s.submission_file.url }}" class="btn btn-sm btn-outline-primary py-0" target="_blank">Download</a>{% endif %}</td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty-state"><i class="bi bi-inbox"></i><p>No submissions yet.</p></div>{% endif %}
+</div></div>
+{% endblock %}

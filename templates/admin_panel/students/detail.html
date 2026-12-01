@@ -1,0 +1,60 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'students:list' %}">Students</a></li>
+<li class="breadcrumb-item active">{{ student.full_name }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-person me-2 text-primary"></i>{{ student.full_name }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{% url 'students:edit' student.pk %}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>Edit</a>
+        {% if student.user.is_active %}
+        <a href="{% url 'students:deactivate' student.pk %}" class="btn btn-danger"><i class="bi bi-person-x me-1"></i>Deactivate</a>
+        {% else %}
+        <a href="{% url 'students:activate' student.pk %}" class="btn btn-success"><i class="bi bi-person-check me-1"></i>Activate</a>
+        {% endif %}
+        <a href="{% url 'students:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body py-4">
+                {% if student.profile_image %}
+                <img src="{{ student.profile_image.url }}" class="rounded-circle mb-3" style="width:100px;height:100px;object-fit:cover;">
+                {% else %}
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width:100px;height:100px;font-size:2.5rem;font-weight:700;">
+                    {{ student.full_name|first }}
+                </div>
+                {% endif %}
+                <h5 class="mb-1">{{ student.full_name }}</h5>
+                <p class="text-muted small mb-2">{{ student.enrollment_number }}</p>
+                {% if student.user.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Student Details</div>
+            <div class="card-body">
+                <div class="row g-2">
+                    {% with info=student %}
+                    <div class="col-sm-6"><strong class="small text-muted">Email</strong><p class="mb-1">{{ info.email }}</p></div>
+                    <div class="col-sm-6"><strong class="small text-muted">Phone</strong><p class="mb-1">{{ info.phone_number }}</p></div>
+                    <div class="col-sm-6"><strong class="small text-muted">Date of Birth</strong><p class="mb-1">{{ info.date_of_birth }}</p></div>
+                    <div class="col-sm-6"><strong class="small text-muted">Gender</strong><p class="mb-1">{{ info.get_gender_display }}</p></div>
+                    <div class="col-sm-6"><strong class="small text-muted">Course</strong><p class="mb-1">{{ info.course }}</p></div>
+                    <div class="col-sm-6"><strong class="small text-muted">Semester</strong><p class="mb-1">{{ info.semester }}</p></div>
+                    <div class="col-sm-6"><strong class="small text-muted">Admission Date</strong><p class="mb-1">{{ info.admission_date }}</p></div>
+                    <div class="col-sm-6"><strong class="small text-muted">Username</strong><p class="mb-1">{{ info.user.username }}</p></div>
+                    <div class="col-12"><strong class="small text-muted">Address</strong><p class="mb-1">{{ info.address }}</p></div>
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

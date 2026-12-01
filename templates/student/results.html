@@ -1,0 +1,19 @@
+{% extends "student/base_student.html" %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<div class="page-header"><h2><i class="bi bi-award me-2 text-success"></i>My Results</h2></div>
+{% if results %}
+<div class="card"><div class="card-body p-0">
+    <table class="table"><thead><tr><th>Exam</th><th>Subject</th><th>Date</th><th>Max</th><th>Obtained</th><th>%</th><th>Grade</th></tr></thead>
+    <tbody>{% for r in results %}<tr>
+        <td>{{ r.examination.exam_name }}<br><small class="text-muted">{{ r.examination.exam_type }}</small></td>
+        <td>{{ r.examination.subject.subject_name }}</td>
+        <td>{{ r.examination.exam_date }}</td>
+        <td>{{ r.examination.maximum_marks }}</td>
+        <td>{{ r.obtained_marks|default:"—" }}</td>
+        <td>{{ r.percentage|default:"—" }}{% if r.percentage %}%{% endif %}</td>
+        <td><span class="badge {% if r.grade == 'F' %}bg-danger{% elif r.grade in 'OA' %}bg-success{% elif r.grade %}bg-primary{% else %}bg-secondary{% endif %}">{{ r.grade|default:"—" }}</span></td>
+    </tr>{% endfor %}</tbody></table>
+</div></div>
+{% else %}<div class="empty-state"><i class="bi bi-clipboard-x"></i><p>No results published yet.</p></div>{% endif %}
+{% endblock %}

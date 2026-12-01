@@ -1,0 +1,66 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Submissions — {{ assignment.title }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'assignments:admin_list' %}">Assignments</a></li>
+<li class="breadcrumb-item active">Submissions</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-inbox me-2 text-primary"></i>Submissions</h2>
+    <a href="{% url 'assignments:admin_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="alert alert-light border mb-3">
+    <strong>{{ assignment.title }}</strong> |
+    Subject: {{ assignment.subject }} |
+    Faculty: {{ assignment.assigned_by.full_name }} |
+    Due: {{ assignment.due_date }} |
+    Max: {{ assignment.max_marks }}
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if submissions %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th><th>Student</th><th>Submitted</th>
+                    <th>Status</th><th>Marks</th><th>Feedback</th><th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in submissions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ s.student.full_name }}<br>
+                        <small class="text-muted">{{ s.student.enrollment_number }}</small></td>
+                    <td>{{ s.submitted_at|date:"d M Y H:i" }}</td>
+                    <td>
+                        <span class="badge {% if s.status == 'EVALUATED' %}bg-success{% elif s.status == 'SUBMITTED' %}bg-primary{% else %}bg-warning{% endif %}">
+                            {{ s.status }}
+                        </span>
+                    </td>
+                    <td>{{ s.marks|default:"—" }}</td>
+                    <td>{{ s.feedback|default:"—"|truncatechars:60 }}</td>
+                    <td>
+                        {% if s.submission_file %}
+                        <a href="{{ s.submission_file.url }}" class="btn btn-sm btn-outline-primary py-0" target="_blank">
+                            <i class="bi bi-download"></i>
+                        </a>
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i><p>No submissions yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

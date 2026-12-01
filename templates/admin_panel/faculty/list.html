@@ -1,0 +1,58 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Faculty{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Faculty</li>{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-person-badge me-2 text-success"></i>Faculty</h2>
+    <a href="{% url 'faculty:create' %}" class="btn btn-success"><i class="bi bi-person-plus me-1"></i>Add Faculty</a>
+</div>
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4"><input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Search name or employee ID..."></div>
+            <div class="col-md-3">
+                <select name="department" class="form-select form-select-sm">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}<option value="{{ dept }}" {% if selected_department == dept %}selected{% endif %}>{{ dept }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-sm btn-primary me-1"><i class="bi bi-search"></i> Filter</button>
+                <a href="{% url 'faculty:list' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        {% if faculty_list %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th>#</th><th>Employee ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for f in faculty_list %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><code>{{ f.employee_id }}</code></td>
+                        <td>{{ f.full_name }}</td>
+                        <td>{{ f.department }}</td>
+                        <td>{{ f.designation }}</td>
+                        <td>{{ f.email }}</td>
+                        <td>{% if f.user.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+                        <td>
+                            <a href="{% url 'faculty:detail' f.pk %}" class="btn btn-sm btn-outline-primary py-0">View</a>
+                            <a href="{% url 'faculty:edit' f.pk %}" class="btn btn-sm btn-outline-warning py-0">Edit</a>
+                            {% if f.user.is_active %}<a href="{% url 'faculty:deactivate' f.pk %}" class="btn btn-sm btn-outline-danger py-0">Deactivate</a>{% else %}<a href="{% url 'faculty:activate' f.pk %}" class="btn btn-sm btn-outline-success py-0">Activate</a>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3">{% include "components/pagination.html" with page_obj=faculty_list %}</div>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-person-badge"></i><p>No faculty found.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

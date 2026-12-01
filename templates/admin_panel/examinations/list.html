@@ -1,0 +1,24 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-clipboard-data me-2 text-primary"></i>Examinations</h2>
+    <a href="{% url 'examinations:create' %}" class="btn btn-primary"><i class="bi bi-plus me-1"></i>Add Exam</a>
+</div>
+<div class="card"><div class="card-body p-0">
+    {% if exams %}<table class="table"><thead><tr><th>Exam Name</th><th>Type</th><th>Subject</th><th>Date</th><th>Max Marks</th><th>Year</th><th>Published</th><th>Actions</th></tr></thead>
+    <tbody>{% for e in exams %}<tr>
+        <td>{{ e.exam_name }}</td><td><span class="badge bg-secondary">{{ e.exam_type }}</span></td>
+        <td>{{ e.subject.subject_code }}</td><td>{{ e.exam_date }}</td>
+        <td>{{ e.maximum_marks }}</td><td>{{ e.academic_year }}</td>
+        <td>{% if e.is_published %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-warning">No</span>{% endif %}</td>
+        <td>
+            <a href="{% url 'examinations:edit' e.pk %}" class="btn btn-sm btn-outline-warning py-0">Edit</a>
+            <a href="{% url 'examinations:results' e.pk %}" class="btn btn-sm btn-outline-primary py-0">Results</a>
+            <a href="{% url 'examinations:enter_results' e.pk %}" class="btn btn-sm btn-outline-success py-0">Enter Marks</a>
+        </td>
+    </tr>{% endfor %}</tbody></table>
+    <div class="p-3">{% include "components/pagination.html" with page_obj=exams %}</div>
+    {% else %}<div class="empty-state"><i class="bi bi-clipboard"></i><p>No examinations yet.</p></div>{% endif %}
+</div></div>
+{% endblock %}

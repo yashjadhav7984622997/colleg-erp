@@ -1,0 +1,158 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Dashboard</li>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-speedometer2 me-2 text-primary"></i>Admin Dashboard</h2>
+    <span class="badge bg-primary">Admin</span>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#EFF6FF;"><i class="bi bi-people text-primary"></i></div>
+            <div>
+                <div class="value">{{ total_students }}</div>
+                <div class="label">Total Students</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#F0FDF4;"><i class="bi bi-person-badge text-success"></i></div>
+            <div>
+                <div class="value">{{ total_faculty }}</div>
+                <div class="label">Faculty Members</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#FFFBEB;"><i class="bi bi-book text-warning"></i></div>
+            <div>
+                <div class="value">{{ total_courses }}</div>
+                <div class="label">Active Courses</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#FFF1F2;"><i class="bi bi-calendar-check text-danger"></i></div>
+            <div>
+                <div class="value">{{ today_attendance }}</div>
+                <div class="label">Today's Attendance</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#F5F3FF;"><i class="bi bi-journal-text" style="color:#7C3AED;"></i></div>
+            <div>
+                <div class="value">{{ total_subjects }}</div>
+                <div class="label">Subjects</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#ECFDF5;"><i class="bi bi-file-earmark-text text-success"></i></div>
+            <div>
+                <div class="value">{{ total_assignments }}</div>
+                <div class="label">Assignments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#EFF6FF;"><i class="bi bi-clipboard-data text-primary"></i></div>
+            <div>
+                <div class="value">{{ total_exams }}</div>
+                <div class="label">Examinations</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="icon" style="background:#FFFBEB;"><i class="bi bi-currency-rupee text-warning"></i></div>
+            <div>
+                <div class="value">{{ pending_fees }}</div>
+                <div class="label">Fee Records</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Students by Course</div>
+            <div class="card-body">
+                <canvas id="courseChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Attendance (Last 7 Days)</div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row g-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">Quick Actions</div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'students:create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add Student</a>
+                    <a href="{% url 'faculty:create' %}" class="btn btn-success"><i class="bi bi-person-badge me-1"></i>Add Faculty</a>
+                    <a href="{% url 'academics:course_create' %}" class="btn btn-warning"><i class="bi bi-book me-1"></i>Add Course</a>
+                    <a href="{% url 'academics:subject_create' %}" class="btn btn-info"><i class="bi bi-journal-plus me-1"></i>Add Subject</a>
+                    <a href="{% url 'examinations:create' %}" class="btn btn-secondary"><i class="bi bi-clipboard-plus me-1"></i>Add Exam</a>
+                    <a href="{% url 'fees:create' %}" class="btn btn-outline-primary"><i class="bi bi-currency-rupee me-1"></i>Add Fee Record</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Students by Course
+new Chart(document.getElementById('courseChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ chart_course_labels|safe }},
+        datasets: [{
+            data: {{ chart_course_data|safe }},
+            backgroundColor: ['#2563EB','#16A34A','#F59E0B','#DC2626','#7C3AED','#0891B2'],
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+// Attendance
+new Chart(document.getElementById('attendanceChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_att_labels|safe }},
+        datasets: [
+            { label: 'Present', data: {{ chart_att_present|safe }}, backgroundColor: '#16A34A' },
+            { label: 'Absent', data: {{ chart_att_absent|safe }}, backgroundColor: '#DC2626' },
+        ]
+    },
+    options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+});
+</script>
+{% endblock %}

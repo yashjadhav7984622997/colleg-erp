@@ -1,0 +1,88 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Students{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Students</li>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-people me-2 text-primary"></i>Students</h2>
+    <a href="{% url 'students:create' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add Student</a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Search by name or enrollment...">
+            </div>
+            <div class="col-md-3">
+                <select name="course" class="form-select form-select-sm">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}<option value="{{ c.pk }}" {% if selected_course == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.course_name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="semester" value="{{ selected_semester }}" class="form-control form-control-sm" placeholder="Semester" min="1">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-sm btn-primary me-1"><i class="bi bi-search"></i> Filter</button>
+                <a href="{% url 'students:list' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Enrollment No.</th>
+                        <th>Name</th>
+                        <th>Course</th>
+                        <th>Sem</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><code>{{ student.enrollment_number }}</code></td>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.course.course_code }}</td>
+                        <td>{{ student.semester }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>
+                            {% if student.user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'students:detail' student.pk %}" class="btn btn-sm btn-outline-primary py-0">View</a>
+                            <a href="{% url 'students:edit' student.pk %}" class="btn btn-sm btn-outline-warning py-0">Edit</a>
+                            {% if student.user.is_active %}
+                            <a href="{% url 'students:deactivate' student.pk %}" class="btn btn-sm btn-outline-danger py-0">Deactivate</a>
+                            {% else %}
+                            <a href="{% url 'students:activate' student.pk %}" class="btn btn-sm btn-outline-success py-0">Activate</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3">{% include "components/pagination.html" with page_obj=students %}</div>
+        {% else %}
+        <div class="empty-state"><i class="bi bi-people"></i><p>No students found.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

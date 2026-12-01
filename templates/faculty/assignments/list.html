@@ -1,0 +1,18 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<div class="page-header"><h2><i class="bi bi-file-earmark-text me-2"></i>Assignments</h2>
+<a href="{% url 'assignments:create' %}" class="btn btn-primary">New Assignment</a></div>
+<div class="card"><div class="card-body p-0">
+    {% if assignments %}<table class="table"><thead><tr><th>Title</th><th>Subject</th><th>Due Date</th><th>Max Marks</th><th>Submissions</th><th>Actions</th></tr></thead>
+    <tbody>{% for a in assignments %}<tr>
+        <td>{{ a.title }}</td><td>{{ a.subject.subject_code }}</td>
+        <td>{% if a.is_past_due %}<span class="text-danger">{{ a.due_date }} (Overdue)</span>{% else %}{{ a.due_date }}{% endif %}</td>
+        <td>{{ a.max_marks }}</td>
+        <td>{{ a.submissions.count }}</td>
+        <td><a href="{% url 'assignments:submissions' a.pk %}" class="btn btn-sm btn-outline-primary py-0">Submissions</a></td>
+    </tr>{% endfor %}</tbody></table>
+    <div class="p-3">{% include "components/pagination.html" with page_obj=assignments %}</div>
+    {% else %}<div class="empty-state"><i class="bi bi-file-earmark"></i><p>No assignments yet.</p></div>{% endif %}
+</div></div>
+{% endblock %}

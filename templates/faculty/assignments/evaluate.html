@@ -1,0 +1,22 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Evaluate Submission{% endblock %}
+{% block content %}
+<div class="page-header"><h2>Evaluate Submission</h2><a href="{% url 'assignments:submissions' submission.assignment.pk %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+<div class="row g-3">
+    <div class="col-md-5"><div class="card"><div class="card-header">Submission Info</div><div class="card-body">
+        <p><strong>Student:</strong> {{ submission.student.full_name }}</p>
+        <p><strong>Assignment:</strong> {{ submission.assignment.title }}</p>
+        <p><strong>Submitted:</strong> {{ submission.submitted_at|date:"d M Y H:i" }}</p>
+        {% if submission.submission_text %}<p><strong>Text:</strong></p><div class="border rounded p-2 small">{{ submission.submission_text }}</div>{% endif %}
+        {% if submission.submission_file %}<a href="{{ submission.submission_file.url }}" class="btn btn-sm btn-outline-primary mt-2" target="_blank"><i class="bi bi-download me-1"></i>Download File</a>{% endif %}
+    </div></div></div>
+    <div class="col-md-7"><div class="card"><div class="card-header">Evaluation (Max: {{ submission.assignment.max_marks }})</div><div class="card-body">
+        <form method="post">{% csrf_token %}
+            <div class="mb-3"><label class="form-label">Marks</label>{{ form.marks }}{% if form.marks.errors %}<div class="text-danger small">{{ form.marks.errors.0 }}</div>{% endif %}</div>
+            <div class="mb-3"><label class="form-label">Status</label>{{ form.status }}</div>
+            <div class="mb-3"><label class="form-label">Feedback</label>{{ form.feedback }}</div>
+            <button type="submit" class="btn btn-success">Save Evaluation</button>
+        </form>
+    </div></div></div>
+</div>
+{% endblock %}

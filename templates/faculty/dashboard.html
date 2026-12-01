@@ -1,0 +1,51 @@
+{% extends "faculty/base_faculty.html" %}
+{% block title %}Faculty Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-speedometer2 me-2 text-success"></i>Faculty Dashboard</h2>
+    <span class="badge bg-success">Faculty</span>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#F0FDF4;"><i class="bi bi-journal-text text-success"></i></div><div><div class="value">{{ assigned_subjects_count }}</div><div class="label">Assigned Subjects</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#EFF6FF;"><i class="bi bi-people text-primary"></i></div><div><div class="value">{{ assigned_students_count }}</div><div class="label">Students</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#FFFBEB;"><i class="bi bi-calendar-check text-warning"></i></div><div><div class="value">{{ today_attendance_count }}</div><div class="label">Today's Attendance</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#FFF1F2;"><i class="bi bi-clipboard-data text-danger"></i></div><div><div class="value">{{ upcoming_exams }}</div><div class="label">Upcoming Exams</div></div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Subject Attendance %</div>
+            <div class="card-body"><canvas id="attChart" height="220"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">My Subjects</div>
+            <div class="card-body p-0">
+                {% if assigned_subjects %}<table class="table mb-0"><thead><tr><th>Code</th><th>Subject</th><th>Course</th><th>Sem</th></tr></thead>
+                <tbody>{% for s in assigned_subjects %}<tr><td><code>{{ s.subject_code }}</code></td><td>{{ s.subject_name }}</td><td>{{ s.course.course_code }}</td><td>{{ s.semester }}</td></tr>{% endfor %}</tbody></table>
+                {% else %}<p class="text-muted p-3 mb-0">No subjects assigned yet.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3 mt-0">
+    <div class="col-12"><div class="card"><div class="card-header">Quick Actions</div><div class="card-body d-flex flex-wrap gap-2">
+        <a href="{% url 'attendance:mark' %}" class="btn btn-primary"><i class="bi bi-calendar-check me-1"></i>Mark Attendance</a>
+        <a href="{% url 'assignments:create' %}" class="btn btn-success"><i class="bi bi-plus me-1"></i>New Assignment</a>
+        <a href="{% url 'assignments:faculty_list' %}" class="btn btn-outline-primary">View Assignments</a>
+    </div></div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('attChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_att_labels|safe }},
+        datasets: [{ label: 'Attendance %', data: {{ chart_att_data|safe }}, backgroundColor: '#16A34A' }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+</script>
+{% endblock %}

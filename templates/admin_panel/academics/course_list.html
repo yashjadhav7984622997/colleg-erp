@@ -1,0 +1,26 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-book me-2 text-warning"></i>Courses</h2>
+    <a href="{% url 'academics:course_create' %}" class="btn btn-warning"><i class="bi bi-plus me-1"></i>Add Course</a>
+</div>
+<div class="card mb-3"><div class="card-body py-2">
+    <form method="get" class="row g-2">
+        <div class="col-md-4"><input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Search courses..."></div>
+        <div class="col"><button type="submit" class="btn btn-sm btn-primary">Search</button> <a href="{% url 'academics:course_list' %}" class="btn btn-sm btn-outline-secondary">Clear</a></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-body p-0">
+    {% if courses %}
+    <table class="table"><thead><tr><th>Code</th><th>Name</th><th>Duration</th><th>Semesters</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>{% for c in courses %}<tr>
+        <td><code>{{ c.course_code }}</code></td><td>{{ c.course_name }}</td>
+        <td>{{ c.duration }} yr</td><td>{{ c.total_semesters }}</td>
+        <td>{% if c.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+        <td><a href="{% url 'academics:course_detail' c.pk %}" class="btn btn-sm btn-outline-primary py-0">View</a> <a href="{% url 'academics:course_edit' c.pk %}" class="btn btn-sm btn-outline-warning py-0">Edit</a></td>
+    </tr>{% endfor %}</tbody></table>
+    <div class="p-3">{% include "components/pagination.html" with page_obj=courses %}</div>
+    {% else %}<div class="empty-state"><i class="bi bi-book"></i><p>No courses found.</p></div>{% endif %}
+</div></div>
+{% endblock %}

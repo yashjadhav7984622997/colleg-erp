@@ -1,0 +1,38 @@
+{% extends "student/base_student.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-speedometer2 me-2 text-primary"></i>My Dashboard</h2>
+    <span class="badge bg-primary">Student</span>
+</div>
+<div class="alert alert-light border mb-3">
+    Welcome back, <strong>{{ student.full_name }}</strong> | {{ student.course.course_code }} — Semester {{ student.semester }}
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#EFF6FF;"><i class="bi bi-journal-text text-primary"></i></div><div><div class="value">{{ subjects_count }}</div><div class="label">Subjects</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#F0FDF4;"><i class="bi bi-calendar-check text-success"></i></div><div><div class="value">{% if attendance_pct %}{{ attendance_pct }}%{% else %}N/A{% endif %}</div><div class="label">Attendance</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#FFFBEB;"><i class="bi bi-file-earmark text-warning"></i></div><div><div class="value">{{ pending_assignments }}</div><div class="label">Pending Assignments</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#FFF1F2;"><i class="bi bi-currency-rupee text-danger"></i></div><div><div class="value">₹{{ pending_fee }}</div><div class="label">Fee Due</div></div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-md-7"><div class="card"><div class="card-header">Attendance by Subject</div><div class="card-body"><canvas id="attChart" height="220"></canvas></div></div></div>
+    <div class="col-md-5"><div class="card"><div class="card-header">Quick Links</div><div class="card-body d-flex flex-column gap-2">
+        <a href="{% url 'attendance:student_attendance' %}" class="btn btn-outline-primary"><i class="bi bi-calendar-check me-2"></i>View Attendance</a>
+        <a href="{% url 'assignments:student_list' %}" class="btn btn-outline-warning"><i class="bi bi-file-earmark-text me-2"></i>My Assignments</a>
+        <a href="{% url 'examinations:student_results' %}" class="btn btn-outline-success"><i class="bi bi-award me-2"></i>My Results</a>
+        <a href="{% url 'fees:student_fees' %}" class="btn btn-outline-danger"><i class="bi bi-currency-rupee me-2"></i>Fee Status</a>
+    </div></div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('attChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_att_labels|safe }},
+        datasets: [{ label: 'Attendance %', data: {{ chart_att_data|safe }}, backgroundColor: '#2563EB' }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+</script>
+{% endblock %}

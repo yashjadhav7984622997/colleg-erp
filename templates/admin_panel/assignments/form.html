@@ -1,0 +1,74 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'assignments:admin_list' %}">Assignments</a></li>
+<li class="breadcrumb-item active">Create</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-file-earmark-plus me-2 text-primary"></i>{{ title }}</h2>
+    <a href="{% url 'assignments:admin_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="card" style="max-width:680px;">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                    {{ form.subject }}
+                    {% if form.subject.errors %}<div class="text-danger small">{{ form.subject.errors.0 }}</div>{% endif %}
+                    <div class="form-text">The subject's assigned faculty will be used as the author.</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Assigned Date <span class="text-danger">*</span></label>
+                    {{ form.assigned_date }}
+                    {% if form.assigned_date.errors %}<div class="text-danger small">{{ form.assigned_date.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Due Date <span class="text-danger">*</span></label>
+                    {{ form.due_date }}
+                    {% if form.due_date.errors %}<div class="text-danger small">{{ form.due_date.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Max Marks</label>
+                    {{ form.max_marks }}
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold">Attachment</label>
+                    {{ form.attachment }}
+                    {% if form.attachment.errors %}<div class="text-danger small">{{ form.attachment.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        {{ form.allow_resubmission }}
+                        <label class="form-check-label ms-2">Allow Resubmission</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-lg me-1"></i>Create
+                </button>
+                <a href="{% url 'assignments:admin_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

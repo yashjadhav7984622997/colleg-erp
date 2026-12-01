@@ -1,0 +1,22 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ title }}</h2>
+    <a href="{% url 'academics:subject_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+<div class="card" style="max-width:600px;"><div class="card-body">
+    <form method="post">{% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Subject Code *</label>{{ form.subject_code }}{% if form.subject_code.errors %}<div class="text-danger small">{{ form.subject_code.errors.0 }}</div>{% endif %}</div>
+            <div class="col-md-6"><label class="form-label">Subject Name *</label>{{ form.subject_name }}{% if form.subject_name.errors %}<div class="text-danger small">{{ form.subject_name.errors.0 }}</div>{% endif %}</div>
+            <div class="col-md-6"><label class="form-label">Course *</label>{{ form.course }}{% if form.course.errors %}<div class="text-danger small">{{ form.course.errors.0 }}</div>{% endif %}</div>
+            <div class="col-md-3"><label class="form-label">Semester *</label>{{ form.semester }}{% if form.semester.errors %}<div class="text-danger small">{{ form.semester.errors.0 }}</div>{% endif %}</div>
+            <div class="col-md-3"><label class="form-label">Credits</label>{{ form.credits }}</div>
+            <div class="col-md-6"><label class="form-label">Assigned Faculty</label>{{ form.assigned_faculty }}</div>
+        </div>
+        {% if form.non_field_errors %}<div class="alert alert-danger mt-2">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="mt-3 d-flex gap-2"><button type="submit" class="btn btn-primary">{{ action }}</button><a href="{% url 'academics:subject_list' %}" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+</div></div>
+{% endblock %}

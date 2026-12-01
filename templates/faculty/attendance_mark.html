@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block sidebar %}
+{% if request.user.is_admin_role %}{% include "components/admin_sidebar.html" %}
+{% else %}{% include "components/faculty_sidebar.html" %}{% endif %}
+{% endblock %}
+
+{% block title %}Mark Attendance{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Mark Attendance</li>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-calendar-check me-2 text-primary"></i>Mark Attendance</h2>
+    {% if request.user.is_admin_role %}
+    <a href="{% url 'attendance:admin_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-list me-1"></i>View All Records
+    </a>
+    {% endif %}
+</div>
+
+<!-- Step 1 -->
+<div class="card mb-3">
+    <div class="card-header fw-semibold">Step 1 — Select Subject and Date</div>
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                {{ form.subject }}
+                {% if form.subject.errors %}
+                <div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+                {{ form.attendance_date }}
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>Load Students
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if subject and students %}
+<!-- Step 2 -->
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="subject" value="{{ subject.pk }}">
+    <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
+    <input type="hidden" name="save_attendance" value="1">
+
+    <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <span class="fw-semibold">
+                {{ subject.subject_name }}
+                <span class="text-muted fw-normal">|</span>
+                {{ attendance_date }}
+                <span class="badge bg-primary ms-2">{{ students|length }} Students</span>
+            </span>
+            <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-success" onclick="markAll('PRESENT')">All Present</button>
+                <button type="button" class="btn btn-outline-danger"  onclick="markAll('ABSENT')">All Absent</button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Enrollment</th>
+                            <th>Name</th>
+                            <th>Status <span class="text-danger">*</span></th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td class="text-muted">{{ forloop.counter }}</td>
+                            <td><code>{{ student.enrollment_number }}</code></td>
+                            <td><strong>{{ student.full_name }}</strong></td>
+                            <td>
+                                <div class="btn-group attendance-group" role="group">
+                                    <input type="radio" name="status_{{ student.pk }}" value="PRESENT"
+                                           id="p_{{ student.pk }}" class="btn-check" required>
+                                    <label class="btn btn-outline-success btn-sm" for="p_{{ student.pk }}">
+                                        <i class="bi bi-check-lg"></i> P
+                                    </label>
+                                    <input type="radio" name="status_{{ student.pk }}" value="ABSENT"
+                                           id="a_{{ student.pk }}" class="btn-check">
+                                    <label class="btn btn-outline-danger btn-sm" for="a_{{ student.pk }}">
+                                        <i class="bi bi-x-lg"></i> A
+                                    </label>
+                                    <input type="radio" name="status_{{ student.pk }}" value="LATE"
+                                           id="l_{{ student.pk }}" class="btn-check">
+                                    <label class="btn btn-outline-warning btn-sm" for="l_{{ student.pk }}">
+                                        <i class="bi bi-clock"></i> L
+                                    </label>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="text" name="remarks_{{ student.pk }}"
+                                       class="form-control form-control-sm"
+                                       placeholder="Optional" style="min-width:140px;">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">P = Present &nbsp;|&nbsp; A = Absent &nbsp;|&nbsp; L = Late</small>
+            <button type="submit" class="btn btn-success px-4">
+                <i class="bi bi-check-lg me-1"></i>Save Attendance
+            </button>
+        </div>
+    </div>
+</form>
+
+{% elif subject %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    No eligible students for <strong>{{ subject.subject_name }}</strong>
+    ({{ subject.course.course_code }}, Semester {{ subject.semester }}).
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Pre-fill existing attendance from server data
+    var existing = {
+        {% for sid, att in existing.items %}"{{ sid }}": "{{ att.status }}",{% endfor %}
+    };
+    if (Object.keys(existing).length > 0) {
+        for (var sid in existing) {
+            var status = existing[sid];
+            var id = (status === 'PRESENT') ? 'p_' + sid :
+                     (status === 'ABSENT')  ? 'a_' + sid : 'l_' + sid;
+            var el = document.getElementById(id);
+            if (el) el.checked = true;
+        }
+    } else {
+        // Default all to PRESENT
+        document.querySelectorAll('[id^="p_"]').forEach(function (r) { r.checked = true; });
+    }
+});
+
+function markAll(status) {
+    var prefix = status === 'PRESENT' ? 'p_' : status === 'ABSENT' ? 'a_' : 'l_';
+    document.querySelectorAll('.attendance-group input[type=radio]').forEach(function (r) {
+        r.checked = r.id.startsWith(prefix);
+    });
+}
+</script>
+{% endblock %}

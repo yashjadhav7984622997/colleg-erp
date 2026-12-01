@@ -1,0 +1,1443 @@
+﻿COLLEGE MANAGEMENT SYSTEM
+
+Complete Full-Stack Development Master Prompt
+
+MCA Academic Project (cid:127) Django (cid:127) SQLite (cid:127) Bootstrap 5
+
+Purpose
+
+A complete, role-based College ERP application for Admin, Faculty and Students, with academic and administrative
+workflows, comprehensive validation, secure access control, automated testing and project documentation.
+
+Technology stack
+
+HTML5 (cid:127) CSS3 (cid:127) Bootstrap 5 (cid:127) JavaScript ES6+ (cid:127) Django (cid:127) SQLite (cid:127) Chart.js
+
+Scope note: This version explicitly excludes AI, chatbots, Gemini, OpenAI and all AI integrations.
+
+Prepared as an implementation brief for an AI coding agent or development team.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 1
+
+How to use this document
+
+This PDF combines the complete project brief, architecture, module requirements, database design, validation rules,
+security controls, testing strategy, phased implementation plan and final acceptance criteria into one master specification.
+
+(cid:127) First: Give the complete master prompt in Section 1 to your coding agent.
+
+(cid:127) Second: Ask the agent to produce the architecture, ERD and implementation plan before writing code.
+
+(cid:127) Third: Implement one phase at a time and run checks and tests after each phase.
+
+(cid:127) Fourth: Do not accept a module as complete until its positive, negative, boundary and authorization tests pass.
+
+(cid:127) Finally: Use the acceptance checklist and final QA report before demonstrating or submitting the project.
+
+Important delivery principle: A smaller set of genuinely working, secure features is better than a large set of
+incomplete screens.
+
+Section 1 ΓÇö Complete master development prompt
+
+Copy the following specification as one prompt into Cursor, Claude Code, Windsurf or another coding agent. The prompt is
+written to guide both architecture and implementation.
+
+1. Role and responsibility
+
+Act as a Senior Software Architect, Senior Python Django Developer, Frontend Developer, Database Architect, UI/UX
+Designer and QA Engineer. Design, develop, test, validate and document a complete, functional, database-driven College
+Management System suitable for an MCA final-year academic project.
+
+(cid:127) Build a complete end-to-end application, not static pages or disconnected dashboards.
+
+(cid:127) Integrate frontend, backend, database, authentication, authorization, validation and business logic.
+
+(cid:127) Keep the code modular, maintainable, responsive and locally installable.
+
+(cid:127) Use industry-standard engineering practices without adding unnecessary complexity.
+
+(cid:127) Target a manageable 4ΓÇô5 day implementation schedule.
+
+Strict scope restriction: This is a traditional College Management System. Do not implement AI, an AI chatbot,
+Gemini API, OpenAI API, machine learning, AI recommendations or any AI integration.
+
+2. Project overview and objectives
+
+Project name: College Management System (College ERP). Project type: Web-based management application.
+
+Create a centralized platform to manage student records, faculty records, courses, subjects, attendance, assignments,
+submissions, examinations, results, fees, payment history and role-based dashboard analytics.
+
+The three primary roles are Admin, Faculty and Student. Each role must have a dedicated dashboard and server-enforced
+permissions.
+
+3. Technology stack
+
+Layer
+
+Frontend
+
+Backend
+
+Technology / requirement
+
+HTML5, CSS3, Bootstrap 5, JavaScript ES6+, Bootstrap Icons, Chart.js, Django Template Language
+
+Python 3, Django, Django ORM, Django Authentication, Django Forms and ModelForms, Messages Framework
+
+Database
+
+SQLite for the academic project
+
+Development
+
+VS Code, Git, GitHub, Python virtual environment, Django development server
+
+Do not use React, Angular, Vue.js, Node.js or unnecessary frontend frameworks. Use Django Templates for rendering and
+Django ORM for database access.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 2
+
+4. System architecture and folder structure
+
+Use a modular Django architecture. Each app must have one clear responsibility. Keep business logic out of templates, use
+reusable templates and components, named URL patterns, namespaces, forms, role-protection decorators or mixins, and
+database transactions for multi-record operations.
+
+college_erp/
+nnn manage.py
+nnn requirements.txt
+nnn README.md
+nnn .env.example
+nnn .gitignore
+nnn config/
+n   nnn settings.py
+n   nnn urls.py
+n   nnn asgi.py
+n   nnn wsgi.py
+nnn apps/
+n   nnn accounts/
+n   nnn students/
+n   nnn faculty/
+n   nnn academics/
+n   nnn attendance/
+n   nnn assignments/
+n   nnn examinations/
+n   nnn fees/
+n   nnn dashboard/
+nnn templates/
+n   nnn base.html
+n   nnn components/
+n   nnn auth/
+n   nnn admin/
+n   nnn faculty/
+n   nnn student/
+n   nnn errors/
+nnn static/
+n   nnn css/
+n   n   nnn style.css
+n   n   nnn dashboard.css
+n   n   nnn responsive.css
+n   nnn js/
+n   n   nnn main.js
+n   n   nnn validation.js
+n   n   nnn charts.js
+n   nnn images/
+nnn media/
+nnn tests/
+nnn docs/
+
+Create a custom User model extending AbstractUser before the first database migration. Avoid unnecessary abstraction
+layers and keep the project understandable to another developer.
+
+5. Authentication and role-based access control
+
+Use Django's built-in authentication system and a custom User model with roles ADMIN, FACULTY and STUDENT.
+
+(cid:127) Implement login, logout, password hashing, Django password validators, session management, inactive-account prevention
+
+and role-based dashboard redirection.
+
+(cid:127) Admin is redirected to the Admin Dashboard; Faculty to the Faculty Dashboard; Student to the Student Dashboard.
+
+(cid:127) Admin can manage the system's administrative and academic records.
+
+(cid:127) Faculty can access assigned subjects and authorized students, mark attendance, manage assignments and enter marks for
+
+permitted subjects.
+
+(cid:127) Students can view only their own profile, attendance, assignments, submissions, results and fee information.
+
+(cid:127) Check authentication, role, ownership and relationships on every protected backend view.
+
+(cid:127) Do not rely on hiding sidebar links. Prevent IDOR and unauthorized access through changed URL IDs or POST payloads.
+
+6. Database models and relationships
+
+Design normalized relational models with appropriate ForeignKey and OneToOneField relationships, unique constraints,
+indexes, check constraints, validation and deletion behavior.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 3
+
+6.1 User
+
+(cid:127) Use Django's custom User model based on AbstractUser.
+
+(cid:127) Include username, email, first_name, last_name, role, is_active and date_joined.
+
+(cid:127) Use Django's password hashing; never store plaintext passwords.
+
+6.2 Student
+
+(cid:127) Fields: user (OneToOneField), enrollment_number, full_name, date_of_birth, gender, email, phone_number, address, course,
+
+semester, admission_date, profile_image, created_at and updated_at.
+
+(cid:127) Enrollment number must be unique; email, phone, date, course and semester must be valid.
+
+(cid:127) Associated account must have STUDENT role.
+
+6.3 Faculty
+
+(cid:127) Fields: user (OneToOneField), employee_id, full_name, email, phone_number, department, designation, joining_date,
+
+qualification, profile_image, created_at and updated_at.
+
+(cid:127) Employee ID must be unique; validate email, phone and joining date.
+
+(cid:127) Associated account must have FACULTY role.
+
+6.4 Course and Subject
+
+(cid:127) Course fields: course_code, course_name, description, duration, total_semesters, is_active and created_at.
+
+(cid:127) Subject fields: subject_code, subject_name, course, semester, assigned_faculty, credits and created_at.
+
+(cid:127) Course code and subject code must be unique. Validate semester against course range, faculty role and active status, and
+
+duplicate subject/course/semester combinations according to curriculum rules.
+
+6.5 Attendance
+
+(cid:127) Fields: student, subject, attendance_date, status (PRESENT, ABSENT, LATE), marked_by, remarks, created_at and
+
+updated_at.
+
+(cid:127) Prevent duplicate records for the same student, subject and date using a database uniqueness constraint.
+
+(cid:127) Verify that the student is eligible for the subject and the faculty member is assigned to it.
+
+(cid:127) Students can view only their own attendance; they cannot mark or alter attendance.
+
+6.6 Assignment and AssignmentSubmission
+
+(cid:127) Assignment fields: title, description, subject, assigned_by, attachment, assigned_date, due_date, allow_resubmission,
+
+created_at and updated_at.
+
+(cid:127) Submission fields: assignment, student, submission_file, submission_text, submitted_at, status, marks and feedback.
+
+(cid:127) Validate deadlines, subject eligibility, resubmission policy, file type and file size.
+
+(cid:127) Students can access and submit only their own work; authorized faculty can evaluate submissions for assigned subjects.
+
+6.7 Examination and Result
+
+(cid:127) Examination fields: exam_name, exam_type, subject, exam_date, maximum_marks, academic_year and created_at.
+
+(cid:127) Result fields: examination, student, obtained_marks, grade, remarks, entered_by, created_at and updated_at.
+
+(cid:127) Marks must be numeric, non-negative and no greater than maximum marks.
+
+(cid:127) Prevent duplicate results for a student/examination pair. Calculate percentage and grade using one documented grading
+
+policy.
+
+(cid:127) Distinguish missing/unpublished results from a genuine zero mark.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 4
+
+6.8 Fee and FeePayment
+
+(cid:127) Fee fields: student, academic_year, total_fee, due_date, created_at and updated_at. Prefer calculating paid and pending
+
+amounts from payment records rather than maintaining conflicting duplicated values.
+
+(cid:127) FeePayment fields: fee, amount, payment_date, payment_method, transaction_reference, recorded_by, remarks and
+
+created_at.
+
+(cid:127) Only authorized Admin users can record payments. Students have read-only access to their own fee details.
+
+(cid:127) Prevent overpayment, preserve payment history and use DecimalField and Decimal arithmetic.
+
+(cid:127) Use a documented adjustment/reversal process rather than casually deleting historical payments.
+
+Use PROTECT, SET_NULL or CASCADE according to the real business relationship. Do not apply CASCADE
+blindly to important academic history. Deactivate student and faculty accounts instead of deleting records
+referenced by academic transactions.
+
+7. Admin dashboard
+
+(cid:127) Display total students, faculty, courses, subjects, assignments, examinations, today's attendance and pending fees using
+
+actual database queries.
+
+(cid:127) Student management: create, view, edit, detail, deactivate, search by name/enrollment, filter by course/semester and
+
+paginate.
+
+(cid:127) Faculty management: create, view, edit, detail, deactivate, assign subjects, search by name/employee ID and filter by
+
+department.
+
+(cid:127) Manage courses and subjects, including course-semester and faculty assignment validation.
+
+(cid:127) View and filter attendance by date, student and subject; identify low attendance.
+
+(cid:127) Manage examinations and inspect results by course and semester.
+
+(cid:127) Create fee records, record payments, inspect payment history and pending balances.
+
+8. Student dashboard
+
+(cid:127) Cards: total subjects, attendance percentage, total/pending assignments, upcoming examinations and fee status.
+
+(cid:127) Profile: enrollment number, name, email, phone, address, course, semester, admission date and profile picture.
+
+(cid:127) Attendance: total recorded sessions, present, absent, late, percentage and subject-wise breakdown.
+
+(cid:127) Assignments: list, description, attachment download, due date, submission, status, marks and feedback.
+
+(cid:127) Results: exam, subject, maximum marks, obtained marks, percentage, grade and result status.
+
+(cid:127) Fees: total fee, verified payments, pending amount, payment status, due date and payment history.
+
+(cid:127) Students must not modify sensitive academic or financial records.
+
+9. Faculty dashboard
+
+(cid:127) Cards: assigned subjects, assigned students, today's attendance records, pending assignments and upcoming examinations.
+
+(cid:127) View authorized students and filter by course/semester.
+
+(cid:127) Attendance workflow: select assigned subject and date, load eligible students, mark Present/Absent/Late, save and view
+
+history.
+
+(cid:127) Assignment workflow: create assignment, set deadline, upload attachment, view submissions, evaluate and provide
+
+marks/feedback.
+
+(cid:127) Examination workflow: view permitted examinations, enter/update marks and review subject performance.
+
+(cid:127) Faculty must only act on assigned subjects unless Admin explicitly grants additional permission.
+
+10. Frontend design and UX
+
+Use a clean, modern, professional white and light-blue ERP design.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 5
+
+Token
+
+Primary
+
+Primary light
+
+Secondary/navy
+
+Background
+
+Card
+
+Border
+
+Text
+
+Success
+
+Warning
+
+Danger
+
+Suggested value
+
+#2563EB
+
+#EFF6FF
+
+#0F172A
+
+#F8FAFC
+
+#FFFFFF
+
+#E2E8F0
+
+#334155
+
+#16A34A
+
+#F59E0B
+
+#DC2626
+
+(cid:127) Use a collapsible sidebar, top navigation, profile dropdown, breadcrumbs, dashboard cards, responsive tables, search, filters,
+
+pagination, confirmation dialogs and reusable components.
+
+(cid:127) Create login, role dashboards, student/faculty lists and forms, course/subject management, attendance,
+
+assignments/submissions, examinations/results, fees/payment history, profiles and custom 403/404/500 pages.
+
+(cid:127) Use consistent typography, spacing, labels, contrast, empty states, loading states, alerts and clear validation messages.
+
+(cid:127) All buttons and links must perform real actions. Do not use static screenshots as substitutes for functional pages.
+
+11. Charts and reports
+
+(cid:127) Use Chart.js for student enrollment by course, attendance overview, examination performance and fee collection overview.
+
+(cid:127) Faculty charts may show subject attendance, performance and assignment submissions; student charts may show subject
+
+attendance and exam performance.
+
+(cid:127) Fetch chart data from Django views and serialize it safely to JavaScript.
+
+(cid:127) Do not hardcode production dashboard data. Handle empty datasets and enforce role-specific data scope.
+
+12. Complete validation requirements
+
+Implement four layers of validation: frontend validation for usability; Django form/model/service validation; database
+constraints for critical invariants; and business-rule validation for academic and financial workflows.
+
+12.1 Global input validation
+
+(cid:127) Trim leading/trailing whitespace; reject empty required values and whitespace-only strings.
+
+(cid:127) Validate type, length, allowed characters where appropriate, choices and numeric boundaries.
+
+(cid:127) Preserve legitimate Unicode characters and Indian names; do not over-restrict punctuation.
+
+(cid:127) Validate email syntax and normalize consistently; enforce configured case-insensitive uniqueness.
+
+(cid:127) Support valid 10-digit Indian mobile numbers and optionally +91; normalize before storing.
+
+(cid:127) Validate real dates and chronological relationships; use consistent timezone handling.
+
+(cid:127) Verify referenced records exist, are active where required and belong to the same academic context.
+
+(cid:127) Validate sort fields against an allowlist; use safe ORM filters and validate pagination values.
+
+12.2 Student validation
+
+(cid:127) Required name and enrollment number; unique enrollment number; valid email and phone; valid date of birth and admission
+
+date.
+
+(cid:127) Course must exist and be active; semester must be within course range.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 6
+
+(cid:127) Profile image must pass upload restrictions.
+
+(cid:127) Creation must atomically create the associated STUDENT account and profile; prevent duplicate profiles.
+
+(cid:127) Editing must preserve history, validate changed course/semester and never reset a password unintentionally.
+
+(cid:127) Deactivation must preserve academic history, prevent login and define treatment of future work/attendance.
+
+12.3 Faculty validation
+
+(cid:127) Required name, unique employee ID, valid/appropriately unique email, valid phone, department, designation and joining date.
+
+(cid:127) Associated account must have FACULTY role; prevent duplicate faculty profiles.
+
+(cid:127) Subject assignment must verify active faculty, valid subject and course/semester context; prevent duplicate assignments.
+
+(cid:127) Deactivation must preserve historical attribution and require reassignment of active subjects where necessary.
+
+12.4 Course and subject validation
+
+(cid:127) Course code unique; name required; duration and semester count positive.
+
+(cid:127) Subject code unique; name required; course and semester valid; credits positive.
+
+(cid:127) Faculty must be eligible and active; prevent invalid duplicate subject offerings.
+
+(cid:127) Do not delete courses/subjects with dependent academic records without a safe archival policy.
+
+12.5 Attendance validation
+
+(cid:127) Validate student, subject, eligibility, faculty assignment, date, status and remarks.
+
+(cid:127) Reject duplicate student/subject/date records at application and database levels.
+
+(cid:127) Reject future dates unless institutional policy permits them.
+
+(cid:127) For bulk marking, validate every submitted ID/status and eligibility; use a transaction and report failures clearly.
+
+(cid:127) Attendance formula: (Present Sessions / Total Recorded Sessions) ├ù 100. Define whether LATE counts as present; do not
+
+count unrecorded sessions as absences; show N/A if there are no records.
+
+12.6 Assignment validation
+
+(cid:127) Require title; validate description, subject, authorized faculty, assigned date and due date.
+
+(cid:127) Due date cannot precede assigned date.
+
+(cid:127) Validate student eligibility, deadline, resubmission policy, file type and file size.
+
+(cid:127) Only authorized faculty may evaluate; marks cannot be negative or exceed the configured maximum; feedback length must
+
+be limited.
+
+12.7 Examination and result validation
+
+(cid:127) Require exam name/type, valid subject, date, positive maximum marks and valid academic year.
+
+(cid:127) Verify student eligibility and faculty authorization.
+
+(cid:127) Marks must be numeric, non-negative and no greater than maximum marks; prevent duplicate results.
+
+(cid:127) Percentage = (Obtained Marks / Maximum Marks) ├ù 100.
+
+(cid:127) Document grade boundaries, passing threshold, rounding, absent/withheld status and result publication rules.
+
+12.8 Fee validation
+
+(cid:127) Validate student, academic year, non-negative total fee, positive payment amount and valid payment date/method.
+
+(cid:127) Prevent payment above outstanding balance and duplicate transaction references according to the chosen policy.
+
+(cid:127) Calculate pending amount from verified payments; derive UNPAID, PARTIALLY_PAID and PAID consistently.
+
+(cid:127) If OVERDUE is needed, derive it from due date and outstanding balance without losing payment status.
+
+(cid:127) Use DecimalField, atomic transactions and row locking where supported to prevent concurrent overpayment.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 7
+
+(cid:127) Keep payment history immutable in ordinary workflows; use documented adjustments/reversals.
+
+13. Role-based permission matrix
+
+Operation
+
+Admin
+
+Faculty
+
+Student
+
+Manage students
+
+Manage faculty
+
+Courses/subjects
+
+Mark attendance
+
+View attendance
+
+Assignments
+
+Enter marks
+
+View results
+
+Manage fees
+
+View fee status
+
+Full
+
+Full
+
+Manage
+
+Manage
+
+All
+
+Manage
+
+Manage
+
+All
+
+Full
+
+Full
+
+Restricted view
+
+Own profile only
+
+Own profile only
+
+No
+
+Assigned view
+
+Relevant view
+
+Assigned subjects
+
+Authorized classes
+
+No
+
+Own only
+
+Create/evaluate assigned
+
+View/submit own
+
+Assigned subjects
+
+No
+
+Authorized subjects
+
+Own only
+
+No
+
+No
+
+No
+
+Own only
+
+The matrix is a baseline. Enforce permissions against actual database relationships and verify every read and write request
+on the backend.
+
+14. Security requirements
+
+(cid:127) Use CSRF protection, Django template autoescaping, ORM parameterization, password hashing, server-side authorization
+
+and secure sessions.
+
+(cid:127) Prevent IDOR, privilege escalation, mass assignment of protected fields, unauthorized downloads and insecure HTTP
+
+method use.
+
+(cid:127) Use POST for logout and destructive actions; never mutate data through GET.
+
+(cid:127) Validate uploads by extension, size and MIME/signature where practical; generate safe filenames and store outside static
+
+assets.
+
+(cid:127) Use environment variables for secrets, .env.example for setup, DEBUG=False and appropriate ALLOWED_HOSTS in
+
+production.
+
+(cid:127) Apply reasonable login throttling; avoid exposing account existence or sensitive details in error messages.
+
+(cid:127) Do not log passwords, tokens or sensitive personal/financial information.
+
+(cid:127) Use secure production media-serving configuration; Django development media serving is not a production security solution.
+
+15. Backend implementation and request handling
+
+(cid:127) Use Django Models, Views, Forms, URL configurations, templates, authentication decorators and reusable business services.
+
+(cid:127) Centralize attendance, grade, fee balance and dashboard calculation logic.
+
+(cid:127) Use transaction.atomic() for linked record creation, bulk attendance and payment processing.
+
+(cid:127) Use select_related() and prefetch_related() where useful; paginate large tables.
+
+(cid:127) Validate HTTP method, authentication, role, object ownership, relationships and all incoming values.
+
+(cid:127) Use Post-Redirect-Get after successful form submissions to reduce accidental resubmission.
+
+(cid:127) Return meaningful success/error messages and never display fake success messages.
+
+16. File management
+
+(cid:127) Support profile images, assignment attachments and student submissions.
+
+(cid:127) Suggested configurable limits: profile images 2 MB; assignment attachments 10 MB; submissions 10 MB.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 8
+
+(cid:127) Allow only explicitly permitted formats such as JPG/JPEG/PNG and PDF where appropriate.
+
+(cid:127) Validate extension, size, MIME type and file signature where practical; generate unique filenames.
+
+(cid:127) Prevent path traversal and executable uploads; restrict download and replacement permissions.
+
+(cid:127) Handle missing files and storage errors gracefully.
+
+17. Error handling and logging
+
+(cid:127) Implement custom 403, 404 and 500 pages.
+
+(cid:127) Handle form, database, permission and upload errors gracefully.
+
+(cid:127) Use Python logging for important events and unexpected exceptions.
+
+(cid:127) Do not expose stack traces or database errors to end users.
+
+(cid:127) Do not log credentials or sensitive personal/financial information.
+
+18. Sample data and demo accounts
+
+(cid:127) Create an idempotent Django management command that creates one Admin, two Faculty, ten Students, two Courses,
+relevant Subjects, attendance, assignments, submissions, examinations, results, fee records and payment history.
+
+(cid:127) Use fictional data only; use Django password hashing; document demo credentials in README.
+
+(cid:127) Running the seed command repeatedly must not create duplicates.
+
+19. Automated testing and QA
+
+Use Django TestCase and the Django test client. Test models, forms, views, authentication, authorization, business logic,
+database constraints, file uploads, dashboards and edge cases.
+
+tests/
+nnn test_authentication.py
+nnn test_permissions.py
+nnn test_students.py
+nnn test_faculty.py
+nnn test_academics.py
+nnn test_attendance.py
+nnn test_assignments.py
+nnn test_examinations.py
+nnn test_fees.py
+nnn test_dashboards.py
+nnn test_file_uploads.py
+nnn test_edge_cases.py
+
+(cid:127) Authentication: admin/faculty/student login, invalid login, logout, inactive account and role redirection.
+
+(cid:127) Authorization: student cannot access admin or another student's data; faculty cannot manage unauthorized subjects;
+
+anonymous users cannot access protected pages.
+
+(cid:127) CRUD: create, view, edit, deactivate students/faculty; manage courses and subjects.
+
+(cid:127) Attendance: valid marking, duplicate prevention, percentage calculation and unauthorized updates.
+
+(cid:127) Assignments: create, upload, submit, deadline enforcement, invalid files and evaluation.
+
+(cid:127) Examinations: creation, valid/invalid marks, percentage, grade and duplicate prevention.
+
+(cid:127) Fees: payment, balance calculation, overpayment prevention, history and concurrent requests.
+
+(cid:127) Frontend: navigation, forms, buttons, tables, search, filters, pagination, charts, responsive layouts and empty/error states.
+
+20. Edge cases that must be tested
+
+(cid:127) Student with no attendance, 0%, 100% and partial attendance.
+
+(cid:127) Late attendance under the chosen policy; no recorded sessions.
+
+(cid:127) No assignments, duplicate submission, late submission and resubmission enabled/disabled.
+
+(cid:127) No results, zero marks, unpublished/withheld result and maximum marks.
+
+(cid:127) Unpaid, partially paid, fully paid and overdue fees.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 9
+
+(cid:127) Faculty with no assigned subjects or inactive status.
+
+(cid:127) Course with no students; subject with no faculty.
+
+(cid:127) Empty dashboard datasets; missing profile or assignment files.
+
+(cid:127) Invalid date ranges, invalid pagination, altered URL IDs and repeated form submission.
+
+(cid:127) Simultaneous payment attempts and database failure during bulk attendance.
+
+(cid:127) Inactive user accessing an old URL.
+
+21. Performance and maintainability
+
+(cid:127) Use indexes for frequently searched fields, pagination and efficient ORM access.
+
+(cid:127) Avoid N+1 queries with select_related/prefetch_related.
+
+(cid:127) Avoid repeated calculations in template loops and keep business logic reusable.
+
+(cid:127) Follow PEP 8, use meaningful names, remove unused code and keep dependencies minimal.
+
+(cid:127) Do not introduce unnecessary caching or infrastructure for the expected academic scale.
+
+22. Project documentation
+
+(cid:127) README: introduction, objectives, scope, features, stack, architecture, setup, environment, migrations, seed data, demo
+
+credentials, run commands, screenshots and limitations.
+
+(cid:127) Create SRS, functional and non-functional requirements, architecture diagram, ER diagram, use case diagram, DFD, module
+
+descriptions, data dictionary, test cases and test execution report.
+
+(cid:127) Documentation must accurately describe implemented behavior, not planned features.
+
+23. Development workflow and rules
+
+1. Analyze requirements and identify ambiguities before coding.
+
+2. Finalize architecture, ERD, model relationships, permissions and business rules.
+
+3. Create the custom User model before the first migration.
+
+4. Implement one module at a time and integrate its frontend/backend.
+
+5. After each module, run Django checks, migrations and relevant tests.
+
+6. Do not overwrite working code unnecessarily; keep files consistent.
+
+7. Do not leave core features as TODOs or nonfunctional buttons.
+
+8. Maintain an implementation checklist and report pending work honestly.
+
+9. Run a complete security, integration and regression audit before delivery.
+
+24. Final acceptance criteria
+
+(cid:127) Server starts; SQLite works; migrations and seed data run; records persist after restart.
+
+(cid:127) All three roles can log in and are redirected to the correct dashboards.
+
+(cid:127) Admin can manage students, faculty, courses, subjects, attendance, exams, results and fees.
+
+(cid:127) Faculty can manage assigned attendance, assignments, submissions and marks.
+
+(cid:127) Students can view their own profile, attendance, assignments, results, fee status and payment history.
+
+(cid:127) Database relationships, uniqueness, validation and transaction behavior are verified.
+
+(cid:127) Unauthorized access, CSRF, file access and sensitive data protections are verified.
+
+(cid:127) Charts use real database data; forms show errors; buttons work; mobile layout is usable.
+
+(cid:127) README, SRS, ERD, use cases, DFD and test report are complete.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 10
+
+25. Final instruction to the coding agent
+
+Start by producing: (1) final system architecture, (2) Django folder structure, (3) database ER relationship design, (4) model
+relationship explanation, (5) authentication/authorization plan, (6) module implementation sequence and (7)
+security/validation checklist. Then implement the actual application module by module. Do not stop after planning or sample
+code.
+
+At the end, provide complete source code, requirements.txt, .env.example, migrations, seed command, demo credentials,
+installation instructions, execution commands, implemented feature checklist, actual test results, known limitations and
+complete MCA documentation.
+
+Final goal: Deliver a fully functional, professionally designed, secure, responsive and database-driven College
+Management System using HTML5, CSS3, Bootstrap 5, JavaScript, Python Django and SQLite, with separate
+Admin, Faculty and Student dashboards. No AI or chatbot functionality is in scope.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 11
+
+Section 2 ΓÇö Aim-wise project development plan
+
+The following aims translate the project specification into an implementable MCA project plan. Each aim includes its
+purpose, deliverables and completion checks.
+
+Aim 1 ΓÇö Requirement analysis and scope finalization
+
+Purpose: Understand the college workflows and freeze the first-version scope.
+
+Activities:
+
+(cid:127) Confirm roles and permissions.
+
+(cid:127) Confirm course/semester structure and grading policy.
+
+(cid:127) Confirm attendance policy, late handling and assignment deadline policy.
+
+(cid:127) Confirm fee states, payment correction policy and file upload limits.
+
+(cid:127) List in-scope and out-of-scope functionality.
+
+Deliverable / exit condition: Approved scope, use cases, functional/non-functional requirements and assumptions.
+
+Aim 2 ΓÇö Architecture and database design
+
+Purpose: Design a maintainable Django application and normalized relational database.
+
+Activities:
+
+(cid:127) Create project/app structure.
+
+(cid:127) Design custom User model and role choices.
+
+(cid:127) Define Student, Faculty, Course, Subject, Attendance, Assignment, Submission, Examination, Result, Fee and FeePayment
+
+models.
+
+(cid:127) Define constraints, indexes, deletion policies and audit fields.
+
+(cid:127) Prepare ER diagram and migration plan.
+
+Deliverable / exit condition: Architecture diagram, ERD, model relationship document and initial migration plan.
+
+Aim 3 ΓÇö Project setup and authentication
+
+Purpose: Establish a working Django application with secure login and role separation.
+
+Activities:
+
+(cid:127) Create virtual environment and install dependencies.
+
+(cid:127) Configure settings, SQLite, static/media files and environment variables.
+
+(cid:127) Create custom User model before initial migration.
+
+(cid:127) Implement login/logout, password validation and dashboard redirects.
+
+(cid:127) Implement role and object-level access checks.
+
+Deliverable / exit condition: All three roles can log in and cannot access unauthorized dashboards or records.
+
+Aim 4 ΓÇö Student, faculty and academic administration
+
+Purpose: Build the foundational records needed by academic workflows.
+
+Activities:
+
+(cid:127) Implement student create/view/update/deactivate.
+
+(cid:127) Implement faculty create/view/update/deactivate.
+
+(cid:127) Implement course and subject management.
+
+(cid:127) Create linked login accounts atomically.
+
+(cid:127) Implement search, filters, pagination and validation.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 12
+
+Deliverable / exit condition: Admin can manage foundational records; uniqueness and relationship tests pass.
+
+Aim 5 ΓÇö Attendance management
+
+Purpose: Provide secure individual and bulk attendance workflows.
+
+Activities:
+
+(cid:127) Build subject/date selection and eligible student list.
+
+(cid:127) Mark PRESENT, ABSENT and LATE.
+
+(cid:127) Prevent duplicate records.
+
+(cid:127) Enforce faculty-subject and student-subject eligibility.
+
+(cid:127) Calculate attendance consistently and show subject-wise data.
+
+Deliverable / exit condition: Faculty can mark authorized attendance; students see only their own correct attendance.
+
+Aim 6 ΓÇö Assignment lifecycle
+
+Purpose: Manage assignment creation, student submission and faculty evaluation.
+
+Activities:
+
+(cid:127) Create assignments with subject, dates and attachments.
+
+(cid:127) Show relevant assignments to eligible students.
+
+(cid:127) Accept and validate submissions.
+
+(cid:127) Enforce deadline and resubmission rules.
+
+(cid:127) Allow authorized faculty to evaluate and provide feedback.
+
+Deliverable / exit condition: Complete create ∩¼ü view ∩¼ü submit ∩¼ü evaluate workflow works.
+
+Aim 7 ΓÇö Examinations and results
+
+Purpose: Manage examination records and student academic performance.
+
+Activities:
+
+(cid:127) Create examination records.
+
+(cid:127) Enter marks for eligible students.
+
+(cid:127) Validate maximum marks and duplicate results.
+
+(cid:127) Calculate percentage, grade and pass/fail using documented rules.
+
+(cid:127) Control result visibility/publication.
+
+Deliverable / exit condition: Valid results are stored, calculated consistently and shown only to authorized users.
+
+Aim 8 ΓÇö Fee records and payment history
+
+Purpose: Track fee liabilities and verified payment records without a payment gateway.
+
+Activities:
+
+(cid:127) Create student fee records.
+
+(cid:127) Record payments with method/date/reference.
+
+(cid:127) Calculate outstanding balance from payment history.
+
+(cid:127) Prevent overpayment and duplicate references.
+
+(cid:127) Preserve payment history and correction audit.
+
+Deliverable / exit condition: Admin can record payments; students can see read-only balances and history.
+
+Aim 9 ΓÇö Dashboards, reports and UI polish
+
+Purpose: Deliver role-specific views and professional responsive UX.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 13
+
+Activities:
+
+(cid:127) Create Admin, Faculty and Student dashboards.
+
+(cid:127) Use database-driven statistics.
+
+(cid:127) Add Chart.js visualizations.
+
+(cid:127) Implement consistent sidebar, navigation, tables and forms.
+
+(cid:127) Verify desktop, tablet and mobile layouts.
+
+Deliverable / exit condition: All dashboards display role-appropriate real data and work responsively.
+
+Aim 10 ΓÇö Security, validation and QA
+
+Purpose: Verify the application against functional, negative, boundary and security cases.
+
+Activities:
+
+(cid:127) Test frontend and backend validation.
+
+(cid:127) Test database constraints and transactions.
+
+(cid:127) Test IDOR, privilege escalation, CSRF, file access and session behavior.
+
+(cid:127) Test edge cases and concurrent payment behavior.
+
+(cid:127) Run automated tests and regression tests.
+
+Deliverable / exit condition: QA report records PASS/FAIL/NOT TESTED for each module; critical defects are fixed.
+
+Aim 11 ΓÇö Documentation and final demonstration
+
+Purpose: Prepare an installable, explainable and demonstrable MCA deliverable.
+
+Activities:
+
+(cid:127) Write README and SRS.
+
+(cid:127) Prepare ERD, use case diagram, DFD and architecture diagram.
+
+(cid:127) Document test cases and actual results.
+
+(cid:127) Prepare fictional demo accounts and seed data.
+
+(cid:127) Verify clean setup from documented instructions and prepare screenshots.
+
+Deliverable / exit condition: A new developer can install, run, understand and demonstrate the project.
+
+Section 3 ΓÇö 5-day execution schedule
+
+Day
+
+Main objective
+
+Tasks
+
+Exit condition
+
+Day 1
+
+Foundation
+
+Requirements, architecture, custom User, SQLite, migrations, login,
+RBAC, base template.
+
+Three roles authenticate and
+access is restricted correctly.
+
+Day 2
+
+Administration
+
+Student CRUD, faculty CRUD, courses, subjects, admin/student
+dashboard foundations.
+
+Core records persist and all
+forms validate.
+
+Day 3
+
+Academic workflows
+
+Attendance, assignments, submissions, examinations, results, fees
+and payment history.
+
+Main academic workflows
+operate end-to-end.
+
+Day 4
+
+Integration and UI
+
+Faculty dashboard, Chart.js, responsive styling, search, filters,
+pagination, upload/download, notifications.
+
+All roles have integrated
+dashboards and usable
+workflows.
+
+Day 5
+
+QA and delivery
+
+Security tests, edge cases, bug fixes, documentation, seed data,
+clean-install verification.
+
+Acceptance checklist and QA
+report completed.
+
+Schedule risk: Four to five days is an aggressive target. If time becomes constrained, complete authentication,
+student/faculty management, academics, attendance, assignments, results and fee tracking first. Keep advanced
+reporting and visual polish modest rather than leaving core workflows broken.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 14
+
+Section 4 ΓÇö Validation matrix by module
+
+Module
+
+Positive tests
+
+Negative / boundary tests
+
+Authentication
+
+Valid role login, logout, redirect, session.
+
+Students
+
+Create/update/view/deactivate; valid profile.
+
+Faculty
+
+Create/update/view/deactivate; assign subject.
+
+Academics
+
+Create valid course/subject and assign faculty.
+
+Attendance
+
+Mark present/absent/late; calculate percentage.
+
+Assignments
+
+Create, view, submit, evaluate.
+
+Examinations/results
+
+Create exam, enter valid marks, calculate grade.
+
+Fees
+
+Record valid payment, calculate balance and status.
+
+Dashboards
+
+Correct role-specific counts and charts.
+
+Files
+
+Upload and download permitted file.
+
+Invalid password, inactive account, anonymous access,
+wrong role, expired session.
+
+Duplicate enrollment, invalid email/phone/date, invalid
+course/semester, wrong role.
+
+Duplicate employee ID, invalid contact, inactive faculty,
+duplicate assignment.
+
+Duplicate codes, invalid semester, missing/inactive course
+or faculty, dependent deletion.
+
+Duplicate student/subject/date, ineligible student, future
+date, unauthorized faculty, bulk partial failure.
+
+Past due date, invalid attachment, oversized file, duplicate
+submission, late submission, unauthorized evaluation.
+
+Negative marks, marks above maximum, duplicate result,
+ineligible student, unpublished result.
+
+Zero/negative payment, overpayment, duplicate reference,
+concurrent payment, invalid date.
+
+Empty dataset, wrong role data leakage, stale/hardcoded
+values, invalid filters.
+
+Executable file, spoofed extension, oversized file, path
+traversal, unauthorized download.
+
+Section 5 ΓÇö Mandatory security checklist
+
+(cid:127) Authentication and authorization checks are performed server-side for every protected view.
+
+(cid:127) Object-level checks prevent users from changing IDs to view or edit another person's records.
+
+(cid:127) CSRF middleware and template autoescaping are enabled.
+
+(cid:127) Django ORM is used safely; no string-built SQL from user input.
+
+(cid:127) Passwords are hashed and secrets are not committed to source control.
+
+(cid:127) Uploads are validated and private files are served only after authorization.
+
+(cid:127) POST is used for state changes; GET requests do not mutate records.
+
+(cid:127) Protected fields such as role, marks, payment totals and ownership cannot be mass-assigned by users.
+
+(cid:127) Errors do not disclose stack traces, secrets or sensitive record details.
+
+(cid:127) Login throttling and secure session settings are configured appropriately.
+
+(cid:127) Production configuration uses DEBUG=False, correct ALLOWED_HOSTS and secure media serving.
+
+(cid:127) Important changes have created_by/updated_by timestamps or an appropriate audit trail.
+
+Section 6 ΓÇö Final commands and delivery checks
+
+The coding agent should execute these commands in the project environment and report actual results.
+
+# Create and activate a virtual environment (example: Windows)
+python -m venv venv
+venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Check Django configuration
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 15
+
+python manage.py check
+
+# Check for model changes not represented by migrations
+python manage.py makemigrations --check --dry-run
+
+# Apply migrations
+python manage.py migrate
+
+# Create or load fictional demo data
+python manage.py seed_demo_data
+
+# Run automated tests
+python manage.py test
+
+# Start local development server
+python manage.py runserver
+
+Use the actual management command name selected during implementation; document it in README. Do not claim a
+command passed unless it was run successfully.
+
+Final QA report template
+
+Module
+
+Functional
+
+Validation
+
+Security
+
+Tests
+
+Notes / defects
+
+Authentication
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Students
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Faculty
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Academics
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Attendance
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Assignments
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Examinations/results
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Fees
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Dashboards
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+File handling
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+PASS/FAIL
+
+Section 7 ΓÇö Final project submission checklist
+
+(cid:127) Complete source code with clean modular structure.
+
+(cid:127) requirements.txt and .env.example.
+
+(cid:127) SQLite database setup and migration instructions.
+
+(cid:127) Fictional seed data and demo login credentials.
+
+(cid:127) README with installation and run instructions.
+
+(cid:127) SRS document.
+
+(cid:127) System architecture diagram.
+
+(cid:127) Database ER diagram and data dictionary.
+
+(cid:127) Use case diagram.
+
+(cid:127) DFD (context and levelled diagrams where required).
+
+(cid:127) Screenshots of Admin, Faculty and Student dashboards.
+
+(cid:127) Test cases and actual test execution report.
+
+(cid:127) Known limitations and future enhancements.
+
+(cid:127) Successful clean installation and live demonstration.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 16
+
+Final scope reminder: This deliverable is a traditional College Management System built with Django and SQLite.
+AI, chatbot, Gemini and OpenAI functionality are explicitly excluded from the current scope.
+
+College Management System ΓÇö Full Development Master Prompt
+
+Page 17
+
+

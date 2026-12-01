@@ -1,0 +1,101 @@
+{% extends "admin_panel/base_admin.html" %}
+{% block title %}Assignments{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Assignments</li>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-file-earmark-text me-2 text-primary"></i>Assignment Management</h2>
+    <a href="{% url 'assignments:create_admin' %}" class="btn btn-primary">
+        <i class="bi bi-plus me-1"></i>Create Assignment
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm"
+                       placeholder="Search title or faculty...">
+            </div>
+            <div class="col-md-3">
+                <select name="course" class="form-select form-select-sm">
+                    <option value="">All Courses</option>
+                    {% for c in courses %}
+                    <option value="{{ c.pk }}" {% if selected_course == c.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ c.course_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="subject" class="form-select form-select-sm">
+                    <option value="">All Subjects</option>
+                    {% for s in subjects %}
+                    <option value="{{ s.pk }}" {% if selected_subject == s.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ s.subject_code }} – {{ s.subject_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-sm btn-primary me-1">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+                <a href="{% url 'assignments:admin_list' %}" class="btn btn-sm btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if assignments %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th><th>Title</th><th>Subject</th><th>Faculty</th>
+                        <th>Due Date</th><th>Max</th><th>Submissions</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in assignments %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ a.title }}</td>
+                        <td>{{ a.subject.subject_code }}<br>
+                            <small class="text-muted">{{ a.subject.course.course_code }}</small></td>
+                        <td>{{ a.assigned_by.full_name }}</td>
+                        <td>
+                            {% if a.due_date < today|default:a.due_date %}
+                            <span class="text-danger">{{ a.due_date }} <small>(overdue)</small></span>
+                            {% else %}
+                            {{ a.due_date }}
+                            {% endif %}
+                        </td>
+                        <td>{{ a.max_marks }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ a.submissions.count }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'assignments:admin_submissions' a.pk %}"
+                               class="btn btn-sm btn-outline-primary py-0">Submissions</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3">
+            {% include "components/pagination.html" with page_obj=assignments %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-file-earmark"></i>
+            <p>No assignments found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

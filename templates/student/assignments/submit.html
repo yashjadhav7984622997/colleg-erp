@@ -1,0 +1,112 @@
+{% extends "student/base_student.html" %}
+{% block title %}{% if existing %}Resubmit{% else %}Submit{% endif %} Assignment{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'assignments:student_list' %}">Assignments</a></li>
+<li class="breadcrumb-item active">{% if existing %}Resubmit{% else %}Submit{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>
+        <i class="bi bi-file-earmark-arrow-up me-2 text-primary"></i>
+        {% if existing %}Resubmit{% else %}Submit{% endif %}: {{ assignment.title }}
+    </h2>
+    <a href="{% url 'assignments:student_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<!-- Assignment info -->
+<div class="alert alert-light border mb-3">
+    <div class="row g-2">
+        <div class="col-sm-6">
+            <strong>Subject:</strong> {{ assignment.subject.subject_name }}
+        </div>
+        <div class="col-sm-3">
+            <strong>Due:</strong>
+            {% if past_due %}
+            <span class="text-danger">{{ assignment.due_date }} (overdue)</span>
+            {% else %}
+            {{ assignment.due_date }}
+            {% endif %}
+        </div>
+        <div class="col-sm-3">
+            <strong>Max Marks:</strong> {{ assignment.max_marks }}
+        </div>
+        {% if assignment.description %}
+        <div class="col-12">
+            <strong>Description:</strong> {{ assignment.description }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if assignment.attachment %}
+<a href="{{ assignment.attachment.url }}" class="btn btn-sm btn-outline-primary mb-3" target="_blank">
+    <i class="bi bi-download me-1"></i>Download Assignment File
+</a>
+{% endif %}
+
+{% if existing %}
+<div class="alert alert-info mb-3">
+    <i class="bi bi-info-circle me-2"></i>
+    You previously submitted this assignment on
+    <strong>{{ existing.submitted_at|date:"d M Y, H:i" }}</strong>.
+    Status: <strong>{{ existing.status }}</strong>.
+    {% if existing.marks is not None %}
+    Marks: <strong>{{ existing.marks }}</strong>.
+    {% endif %}
+    {% if existing.feedback %}
+    <br>Feedback: {{ existing.feedback }}
+    {% endif %}
+    <br><small class="text-muted">Submitting again will update your submission.</small>
+</div>
+{% endif %}
+
+<div class="card" style="max-width:620px;">
+    <div class="card-header fw-semibold">
+        {% if existing %}Update Your Submission{% else %}New Submission{% endif %}
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Your Answer (text)</label>
+                {{ form.submission_text }}
+                {% if form.submission_text.errors %}
+                <div class="text-danger small mt-1">{{ form.submission_text.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Upload File</label>
+                {% if existing and existing.submission_file %}
+                <div class="mb-1">
+                    <small class="text-muted">Current file: </small>
+                    <a href="{{ existing.submission_file.url }}" target="_blank" class="small">
+                        <i class="bi bi-file-earmark me-1"></i>View current file
+                    </a>
+                </div>
+                {% endif %}
+                {{ form.submission_file }}
+                {% if form.submission_file.errors %}
+                <div class="text-danger small mt-1">{{ form.submission_file.errors.0 }}</div>
+                {% endif %}
+                <div class="form-text">PDF, DOC, DOCX, JPG, PNG — max 10 MB</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-send me-1"></i>
+                    {% if existing %}Update Submission{% else %}Submit{% endif %}
+                </button>
+                <a href="{% url 'assignments:student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

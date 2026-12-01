@@ -1,0 +1,33 @@
+{% extends "student/base_student.html" %}
+{% block title %}My Attendance{% endblock %}
+{% block content %}
+<div class="page-header"><h2><i class="bi bi-calendar-check me-2 text-primary"></i>My Attendance</h2></div>
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#EFF6FF;"><i class="bi bi-calendar text-primary"></i></div><div><div class="value">{{ total_sessions }}</div><div class="label">Total Sessions</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#F0FDF4;"><i class="bi bi-check-circle text-success"></i></div><div><div class="value">{{ total_present }}</div><div class="label">Present</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#FFF1F2;"><i class="bi bi-x-circle text-danger"></i></div><div><div class="value">{{ total_absent }}</div><div class="label">Absent</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="icon" style="background:#FFFBEB;"><i class="bi bi-clock text-warning"></i></div><div><div class="value">{% if overall_percentage %}{{ overall_percentage }}%{% else %}N/A{% endif %}</div><div class="label">Overall %</div></div></div></div>
+</div>
+<!-- Subject-wise -->
+{% if subject_summary %}
+<div class="card mb-3"><div class="card-header">Subject-wise Summary</div><div class="card-body p-0">
+    <table class="table mb-0"><thead><tr><th>Subject</th><th>Total</th><th>Present</th><th>Absent</th><th>Late</th><th>%</th></tr></thead>
+    <tbody>{% for code, data in subject_summary.items %}<tr>
+        <td><code>{{ code }}</code> {{ data.name }}</td>
+        <td>{{ data.total }}</td><td class="text-success">{{ data.present }}</td><td class="text-danger">{{ data.absent }}</td><td class="text-warning">{{ data.late }}</td>
+        <td>{% if data.percentage %}<strong>{{ data.percentage }}%</strong>{% else %}N/A{% endif %}</td>
+    </tr>{% endfor %}</tbody></table>
+</div></div>
+{% endif %}
+<!-- Attendance list -->
+<div class="card"><div class="card-header">Attendance Record</div><div class="card-body p-0">
+    {% if attendances %}<table class="table mb-0"><thead><tr><th>Date</th><th>Subject</th><th>Status</th><th>Remarks</th></tr></thead>
+    <tbody>{% for a in attendances %}<tr>
+        <td>{{ a.attendance_date }}</td><td>{{ a.subject.subject_code }}</td>
+        <td><span class="badge {% if a.status == 'PRESENT' %}bg-success{% elif a.status == 'ABSENT' %}bg-danger{% else %}bg-warning{% endif %}">{{ a.status }}</span></td>
+        <td>{{ a.remarks|default:"—" }}</td>
+    </tr>{% endfor %}</tbody></table>
+    <div class="p-3">{% include "components/pagination.html" with page_obj=attendances %}</div>
+    {% else %}<div class="empty-state"><i class="bi bi-calendar-x"></i><p>No attendance records yet.</p></div>{% endif %}
+</div></div>
+{% endblock %}

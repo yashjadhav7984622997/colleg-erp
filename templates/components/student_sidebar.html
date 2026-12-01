@@ -1,0 +1,21 @@
+<div class="nav-section">Main</div>
+<a href="{% url 'dashboard:student' %}" {% if request.path == '/dashboard/student/' %}class="active"{% endif %}>
+    <i class="bi bi-speedometer2"></i> Dashboard
+</a>
+<a href="{% url 'students:profile' %}" {% if request.path == '/students/profile/' %}class="active"{% endif %}>
+    <i class="bi bi-person-circle"></i> My Profile
+</a>
+
+<div class="nav-section mt-3">Academic</div>
+<a href="{% url 'attendance:student_attendance' %}" {% if 'attendance/my' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-calendar-check"></i> My Attendance
+</a>
+<a href="{% url 'assignments:student_list' %}" {% if '/assignments/student/' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-file-earmark-text"></i> Assignments
+</a>
+<a href="{% url 'examinations:student_results' %}" {% if 'student/results' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-award"></i> My Results
+</a>
+<a href="{% url 'fees:student_fees' %}" {% if 'fees/student' in request.path %}class="active"{% endif %}>
+    <i class="bi bi-currency-rupee"></i> My Fees
+</a>

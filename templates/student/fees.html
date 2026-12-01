@@ -1,0 +1,29 @@
+{% extends "student/base_student.html" %}
+{% block title %}My Fees{% endblock %}
+{% block content %}
+<div class="page-header"><h2><i class="bi bi-currency-rupee me-2 text-warning"></i>My Fees</h2></div>
+{% for fee in fees %}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between">
+        <span>Academic Year: <strong>{{ fee.academic_year }}</strong></span>
+        <span class="badge {% if fee.status == 'PAID' %}bg-success{% elif fee.status == 'PARTIALLY_PAID' %}bg-warning{% elif fee.status == 'OVERDUE' %}bg-danger{% else %}bg-secondary{% endif %}">{{ fee.status }}</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-2 mb-3">
+            <div class="col-4"><strong class="small text-muted">Total Fee</strong><p class="fw-bold">₹{{ fee.total_fee }}</p></div>
+            <div class="col-4"><strong class="small text-muted">Paid</strong><p class="fw-bold text-success">₹{{ fee.total_paid }}</p></div>
+            <div class="col-4"><strong class="small text-muted">Pending</strong><p class="fw-bold text-danger">₹{{ fee.pending_amount }}</p></div>
+        </div>
+        <p class="small text-muted mb-2">Due Date: {{ fee.due_date }}</p>
+        {% if fee.payments.all %}
+        <table class="table table-sm mb-0"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+        <tbody>{% for p in fee.payments.all %}<tr>
+            <td>{{ p.payment_date }}</td><td>₹{{ p.amount }}</td>
+            <td>{{ p.payment_method }}</td><td>{{ p.transaction_reference|default:"—" }}</td>
+        </tr>{% endfor %}</tbody></table>
+        {% else %}<p class="text-muted small">No payments recorded yet.</p>{% endif %}
+    </div>
+</div>
+{% empty %}<div class="empty-state"><i class="bi bi-currency-rupee"></i><p>No fee records found.</p></div>
+{% endfor %}
+{% endblock %}

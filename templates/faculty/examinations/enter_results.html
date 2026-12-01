@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block sidebar %}
+{% if request.user.is_admin_role %}{% include "components/admin_sidebar.html" %}
+{% else %}{% include "components/faculty_sidebar.html" %}{% endif %}
+{% endblock %}
+
+{% block title %}Enter Results — {{ exam.exam_name }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'examinations:list' %}">Examinations</a></li>
+<li class="breadcrumb-item active">Enter Results</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-clipboard-data me-2 text-primary"></i>Enter Results</h2>
+    <a href="{% url 'examinations:list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="alert alert-info d-flex gap-3 flex-wrap small mb-3">
+    <span><strong>Exam:</strong> {{ exam.exam_name }}</span>
+    <span><strong>Type:</strong> {{ exam.get_exam_type_display }}</span>
+    <span><strong>Subject:</strong> {{ exam.subject.subject_name }} ({{ exam.subject.subject_code }})</span>
+    <span><strong>Date:</strong> {{ exam.exam_date }}</span>
+    <span><strong>Max Marks:</strong> {{ exam.maximum_marks }}</span>
+    <span><strong>Year:</strong> {{ exam.academic_year }}</span>
+</div>
+
+{% if students_data %}
+<form method="post">
+    {% csrf_token %}
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Enrollment</th>
+                            <th>Student Name</th>
+                            <th>Marks (max: {{ exam.maximum_marks }})</th>
+                            <th>Special Status</th>
+                            <th>Remarks</th>
+                            <th>Current Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in students_data %}
+                        <tr>
+                            <td class="text-muted">{{ forloop.counter }}</td>
+                            <td><code>{{ item.student.enrollment_number }}</code></td>
+                            <td><strong>{{ item.student.full_name }}</strong></td>
+                            <td>
+                                <input type="number"
+                                       name="marks_{{ item.student.pk }}"
+                                       value="{{ item.result.obtained_marks|default:'' }}"
+                                       class="form-control form-control-sm"
+                                       min="0"
+                                       max="{{ exam.maximum_marks }}"
+                                       step="0.5"
+                                       style="width:120px;"
+                                       placeholder="—">
+                            </td>
+                            <td>
+                                <select name="status_{{ item.student.pk }}" class="form-select form-select-sm" style="width:110px;">
+                                    <option value="">Normal</option>
+                                    <option value="AB" {% if item.result.grade == 'AB' %}selected{% endif %}>Absent</option>
+                                    <option value="W"  {% if item.result.grade == 'W'  %}selected{% endif %}>Withheld</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text"
+                                       name="remarks_{{ item.student.pk }}"
+                                       value="{{ item.result.remarks|default:'' }}"
+                                       class="form-control form-control-sm"
+                                       placeholder="Optional"
+                                       style="width:140px;">
+                            </td>
+                            <td>
+                                {% if item.result %}
+                                <span class="badge {% if item.result.grade == 'F' or item.result.grade == 'AB' %}bg-danger{% elif item.result.grade in 'O' %}bg-success{% elif item.result.grade %}bg-primary{% else %}bg-secondary{% endif %}">
+                                    {{ item.result.grade|default:"—" }}
+                                </span>
+                                {% if item.result.percentage %}
+                                <small class="text-muted ms-1">{{ item.result.percentage }}%</small>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                Leave marks blank to skip a student.
+                Use Special Status for Absent/Withheld cases.
+            </small>
+            <button type="submit" class="btn btn-success px-4">
+                <i class="bi bi-check-lg me-1"></i>Save Results
+            </button>
+        </div>
+    </div>
+</form>
+{% else %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    No eligible students found for this examination
+    ({{ exam.subject.course.course_code }}, Semester {{ exam.subject.semester }}).
+</div>
+{% endif %}
+{% endblock %}
