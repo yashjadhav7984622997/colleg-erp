@@ -11,3 +11,8 @@ pypdfium2==5.11.0
 python-decouple==3.8
 sqlparse==0.5.5
 tzdata==2026.2
+dj-database-url
+psycopg[binary]
+python-decouple
+Django
+whitenoise
